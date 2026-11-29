@@ -1,5 +1,5 @@
 # Introducción
-Este es un juego realizado en Godot v4 como parte del proyecto del canal de youtube de Perezosoman. Durante diversos videos se hace un ejercicio didactico de desarrollo de un  juego simple en Godot. 
+Este es un juego realizado en Godot 4.7 como parte del proyecto del canal de youtube de Perezosoman. Durante diversos videos se hace un ejercicio didactico de desarrollo de un  juego simple en Godot. 
 
 
 
@@ -8,6 +8,14 @@ Los videos puede verse en el canal : https://www.youtube.com/@perezosoman
 La solucion además despliega el juego en Itch.io : https://perezosoman.itch.io/simple-godot-arkanoid
 
 ![Screenshoot 1](docs/screenshoot-1.png)
+
+## Versión de Godot
+
+El proyecto se mantiene en **Godot 4.7** (validado con la versión `4.7.2-stable`):
+
+- `project.godot` declara `config/features=PackedStringArray("4.7", "GL Compatibility")` y usa el renderizador *Compatibility*, para que el juego funcione también en la exportación Web.
+- El preset de exportación `Web` de `export_presets.cfg` usa las opciones de la plataforma Web de 4.7, incluyendo *Progressive Web App*.
+- El flujo de integración continua `.github/workflows/release-godot-4.7.2.yml` compila con la imagen `barichello/godot-ci:4.7.2`, sube el artefacto y publica en Itch.io con Butler.
 
 # Documentación del Proyecto Arkanoid
 

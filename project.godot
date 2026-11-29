@@ -17,7 +17,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 config/name="Simple Arkanoid con Godot"
 config/version="0.1"
 run/main_scene="uid://dfv6po51h533m"
-config/features=PackedStringArray("4.6", "GL Compatibility")
+config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="uid://diouyaurldvxy"
 
 [autoload]

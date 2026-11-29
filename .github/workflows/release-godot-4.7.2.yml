@@ -11,13 +11,13 @@ on:
 
 env:
   BUILD_DIR: build
-  GODOT_VERSION: "4.6.3"
+  GODOT_VERSION: "4.7.2"
   PROJECT_PATH: "${{ github.workspace }}"
 
 jobs:
   build-web:
     runs-on: ubuntu-latest
-    container: barichello/godot-ci:4.6.3
+    container: barichello/godot-ci:4.7.2
     environment: ITCHIO
     timeout-minutes: 90
     steps:
@@ -29,6 +29,10 @@ jobs:
         run: |
           mkdir -v -p ~/.local/share/godot/export_templates/
           mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+      - name: Import resources
+        run: |
+          cd $PROJECT_PATH
+          godot --headless --verbose --import
       - name: Web Build
         run: |
           mkdir -v -p $BUILD_DIR/web
