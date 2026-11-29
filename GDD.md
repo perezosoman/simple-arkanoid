@@ -3,7 +3,7 @@
 ## 1. Resumen del Juego
 **Título:** Arkanoid Clone (Nombre provisional)
 **Género:** Arcade / Breakout
-**Plataforma:** PC (Windows/Linux/Mac) - Godot Engine
+**Plataforma:** PC (Windows/Linux/Mac) y Web (Itch.io) - Godot Engine 4.7
 **Público Objetivo:** Jugadores casuales, fans de juegos retro.
 
 ## 2. Descripción General
@@ -13,13 +13,13 @@ El juego es una recreación del clásico Arkanoid/Breakout donde el jugador cont
 ### 3.1. Reglas Principales
 - **Vidas:** El jugador comienza con 5 vidas (`Global.lives`).
 - **Puntuación:** Cada bloque destruido otorga 1 punto (`Global.score`).
-- **Victoria:** Se gana el nivel al destruir todos los bloques (o cuando queda 1 o menos, según la lógica actual). Al completar todos los niveles, se regresa a la pantalla de bienvenida.
+- **Victoria:** Se gana el nivel al destruir todos los bloques rompibles (los indestructibles no cuentan). Al completar todos los niveles, se regresa a la pantalla de bienvenida.
 - **Derrota:** Si la pelota cae por debajo de la paleta, se pierde una vida. Si las vidas llegan a 0, aparece la pantalla de "Game Over".
 
 ### 3.2. Controles
 - **Movimiento:** El jugador mueve la paleta horizontalmente usando el ratón (`InputEventMouse`).
 - **Lanzamiento:** (Automático al inicio del nivel o tras perder una vida).
-- **Interacción UI:** Clic izquierdo para botones en menús (Jugar, Salir, Repetir).
+- **Interacción UI:** Clic izquierdo para botones en menús (Jugar, Repetir y Salir/Menú según la plataforma).
 
 ### 3.3. Física y Colisiones
 - **Pelota:** Rebota contra las paredes, el techo, la paleta y los bloques.
@@ -45,12 +45,14 @@ El juego es una recreación del clásico Arkanoid/Breakout donde el jugador cont
 
 ### 4.4. Niveles
 - **Gestión:** `main.gd` y `level.gd`
-- **Estructura:** Los niveles son escenas instanciadas (`level_1.tscn`, `level_2.tscn`) que utilizan `TileMapLayer` para posicionar los bloques mediante "scene tiles".
+- **Estructura:** Los niveles son escenas instanciadas (`level_0.tscn` … `level_3.tscn`, declaradas en el array `levels` de `main.tscn`) que utilizan `TileMapLayer` para posicionar los bloques mediante "scene tiles".
 
 ## 5. Interfaz de Usuario (UI)
 - **Pantalla de Bienvenida:** Muestra el título y botón "Jugar".
 - **HUD (In-Game):** Muestra Vidas y Puntuación.
-- **Game Over:** Muestra mensaje de derrota y opciones para "Repetir" o "Salir".
+- **Game Over:** Muestra mensaje de derrota y dos opciones:
+    - **Repetir:** reinicia la partida desde el primer nivel.
+    - **Salir / Menú:** en escritorio cierra el juego ("SALIR"); en Web el mismo botón aparece como "MENÚ" porque el navegador no permite cerrar la pestaña y vuelve a la pantalla de bienvenida sin recargar la página.
 
 ## 6. Estilo Visual y Audio
 - **Gráficos:** Estilo 2D simple con sprites para bloques, paleta y pelota.

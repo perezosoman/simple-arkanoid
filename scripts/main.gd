@@ -20,6 +20,7 @@ func _ready() -> void:
 # ---------------------------------
 
 func start_game() -> void:
+	is_game_over = false
 	welcome.visible = false
 	ui.visible = true
 	game_over.visible = false
@@ -49,18 +50,23 @@ func load_level() -> void:
 func show_game_over() -> void:
 	welcome.visible = false
 	game_over.visible = true
+
+
+func return_to_welcome() -> void:
+	if current_level:
+		current_level.queue_free()
+		current_level = null
+	current_level_index = 0
+	is_game_over = false
+	Global.score = 0
+	Global.lives = 5
+	welcome.visible = true
+	ui.visible = false
+	game_over.visible = false
 	
 # ------------------------------------------------
 
 
-func _on_end_game() -> void:
-	current_level_index = 0
-	current_level.queue_free()
-	current_level = null
-	game_over.visible = true
-	welcome.visible = false
-	ui.visible = false
-	
 func _on_level_increase_points() -> void:
 	Global.score += 1
 
@@ -85,9 +91,11 @@ func _on_welcome_start_game() -> void:
 
 
 func _on_game_over_exit_game() -> void:
-	get_tree().quit(0)
+	if OS.has_feature("web"):
+		return_to_welcome()
+	else:
+		get_tree().quit(0)
 
 
 func _on_game_over_repeat_level() -> void:
-	is_game_over = false
 	start_game()
