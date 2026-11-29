@@ -17,3 +17,4 @@ mono_crash.*.json
 node_modules/*
 .agents/*
 .antigravitycli/*
+.mcp/

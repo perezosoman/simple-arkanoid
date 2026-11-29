@@ -34,7 +34,8 @@ stateDiagram-v2
     state "Game Over" as GameOverState {
         [*] --> MostrarMenu
         MostrarMenu --> Reiniciar: Botón "Repetir"
-        MostrarMenu --> Salir: Botón "Salir"
+        MostrarMenu --> VolverAlMenu: Botón "MENÚ" (Web)
+        MostrarMenu --> Salir: Botón "SALIR" (Escritorio)
     }
 
     Welcome --> Playing: signal start_game
@@ -42,8 +43,11 @@ stateDiagram-v2
     Playing --> Playing: Siguiente Nivel
     Playing --> Welcome: Todos los niveles completados
     Reiniciar --> Playing: signal repeat_level
+    VolverAlMenu --> Welcome: return_to_welcome()
     Salir --> [*]: Quit Application
 ```
+
+> **Nota (Web):** en la exportación Web no existe la acción de "salir". `SceneTree.quit()` detiene el motor, pero la pestaña sigue abierta y el canvas queda congelado, así que haría falta recargar la página. Por eso `Main._on_game_over_exit_game()` consulta `OS.has_feature("web")`: en Web vuelve a la pantalla de bienvenida con `return_to_welcome()` (reinicia vidas, puntuación, índice de nivel y estado de Game Over) y en escritorio cierra la aplicación con `get_tree().quit(0)`.
 
 ## Árbol de Escenas (Scene Tree)
 
@@ -98,5 +102,6 @@ graph LR
     GameScreen -- "Completar todos los niveles" --> WelcomeScreen
     
     GameOverScreen -- "Repetir" --> GameScreen
-    GameOverScreen -- "Salir" --> End((Fin))
+    GameOverScreen -- "Salir (escritorio)" --> End((Fin))
+    GameOverScreen -- "Menú (web)" --> WelcomeScreen
 ```

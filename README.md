@@ -17,6 +17,15 @@ El proyecto se mantiene en **Godot 4.7** (validado con la versión `4.7.2-stable
 - El preset de exportación `Web` de `export_presets.cfg` usa las opciones de la plataforma Web de 4.7, incluyendo *Progressive Web App*.
 - El flujo de integración continua `.github/workflows/release-godot-4.7.2.yml` compila con la imagen `barichello/godot-ci:4.7.2`, sube el artefacto y publica en Itch.io con Butler.
 
+## Comportamiento en la versión Web
+
+El menú de Game Over se adapta a la plataforma, porque en Web `SceneTree.quit()` no puede cerrar la pestaña: el motor se detiene y el canvas queda congelado, obligando a recargar la página.
+
+- **Escritorio:** el botón "SALIR" ejecuta `get_tree().quit(0)` y cierra la aplicación.
+- **Web:** el mismo botón se muestra como "MENÚ" y ejecuta `Main.return_to_welcome()`, que vuelve a la pantalla de bienvenida reiniciando vidas, puntuación, índice de nivel y el estado de Game Over, sin recargar la página.
+
+La decisión vive en `Main._on_game_over_exit_game()` mediante `OS.has_feature("web")`, y el texto/icono del botón se ajustan en `GameOver._ready()`. En escritorio el comportamiento no cambia.
+
 # Documentación del Proyecto Arkanoid
 
 Esta documentación detalla la estructura del proyecto, el flujo de carga de niveles y la interacción entre las escenas mediante señales.
@@ -54,9 +63,12 @@ classDiagram
         +start_game()
         +load_level()
         +show_game_over()
+        +return_to_welcome()
         -_on_level_completed()
         -_on_level_lost_life()
         -_on_level_increase_points()
+        -_on_game_over_exit_game()
+        -_on_game_over_repeat_level()
     }
 
     class LevelBase {
