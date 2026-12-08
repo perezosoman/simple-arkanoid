@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ImpactSound" format=3]
+
+[ext_resource type="Script" uid="uid://wse18i6i7wv4" path="res://scripts/fx/impact_sound.gd" id="1_mfkos"]
+[ext_resource type="AudioStream" uid="uid://cyeka6a5vv5va" path="res://audio/wall_hit.wav" id="2_0ybh3"]
+
+[resource]
+script = ExtResource("1_mfkos")
+stream = ExtResource("2_0ybh3")
+volume_db = -9.0
+pitch_variation = 0.08

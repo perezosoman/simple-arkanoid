@@ -1,6 +1,9 @@
-[gd_scene load_steps=3 format=3 uid="uid://clx4sd6pqtvfu"]
+[gd_scene load_steps=6 format=3 uid="uid://clx4sd6pqtvfu"]
 
 [ext_resource type="Script" uid="uid://w2dmc36bmvtx" path="res://scripts/blocks/hard_block.gd" id="1_gov0o"]
+[ext_resource type="Script" uid="uid://dcv8ntybvn36p" path="res://scripts/fx/impact_emitter.gd" id="2_emitter"]
+[ext_resource type="Resource" path="res://resources/fx/hard_brick_impact.tres" id="3_effect"]
+[ext_resource type="Resource" path="res://resources/fx/hard_brick_sound.tres" id="4_sound"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qncar"]
 size = Vector2(144, 32)
@@ -18,3 +21,8 @@ offset_right = -31.0
 offset_bottom = 24.0
 scale = Vector2(3.573188, 0.7772302)
 color = Color(0.2683471, 0.58657026, 0.29929927, 1)
+
+[node name="ImpactEmitter" type="Node" parent="."]
+script = ExtResource("2_emitter")
+effect = ExtResource("3_effect")
+sound = ExtResource("4_sound")

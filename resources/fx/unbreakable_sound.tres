@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ImpactSound" format=3]
+
+[ext_resource type="Script" uid="uid://wse18i6i7wv4" path="res://scripts/fx/impact_sound.gd" id="1_vgehm"]
+[ext_resource type="AudioStream" uid="uid://c4hnu5iw47q6d" path="res://audio/unbreakable_hit.wav" id="2_cvvk0"]
+
+[resource]
+script = ExtResource("1_vgehm")
+stream = ExtResource("2_cvvk0")
+volume_db = -4.0
+pitch_variation = 0.04

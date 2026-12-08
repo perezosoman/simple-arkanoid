@@ -26,6 +26,49 @@ El menú de Game Over se adapta a la plataforma, porque en Web `SceneTree.quit()
 
 La decisión vive en `Main._on_game_over_exit_game()` mediante `OS.has_feature("web")`, y el texto/icono del botón se ajustan en `GameOver._ready()`. En escritorio el comportamiento no cambia.
 
+## Efectos de impacto
+
+Cada superficie que tiene efecto lleva un nodo **`ImpactEmitter`** (`scripts/fx/impact_emitter.gd`) con un recurso **`ImpactEffect`** (destello) y otro **`ImpactSound`** (sonido) asignados en el inspector. `Ball._emit_impact()` solo busca ese componente en el cuerpo golpeado (`ImpactEmitter.find_in()`) y le pasa el punto y la normal del choque: la pelota no conoce los tipos de cuerpo y no elige nada con `if`/`match`.
+
+| Superficie | Recurso | Efecto |
+| --- | --- | --- |
+| Ladrillo normal | `resources/fx/brick_impact.tres` | Destello blanco azulado |
+| Ladrillo duro | `resources/fx/hard_brick_impact.tres` | Destello ámbar con grietas |
+| Pared | `resources/fx/wall_impact.tres` | Destello amarillo pequeño |
+| Ladrillo irrompible | `resources/fx/unbreakable_impact.tres` | Chispas |
+| Paleta | `resources/fx/player_impact.tres` | Pulso de energía cian |
+
+`ImpactEffect` es un `Resource`: color, tamaño, duración y parámetros de forma se editan en el inspector y no duplican código. Hay dos implementaciones, `FlashImpact` (núcleo, aura, onda expansiva y estrella) y `SparksImpact` (abanico de chispas), que construyen su nodo visual con los shaders procedurales `shaders/impact_flash.gdshader` y `shaders/impact_sparks.gdshader` (mezcla aditiva, sin texturas ni partículas: funcionan en *Compatibility* y en la exportación Web). El efecto se cuelga del padre de la superficie, no del cuerpo, para sobrevivir a la destrucción del ladrillo, y se libera solo al terminar. Cada `ImpactEmitter` guarda su propio `cooldown_ms` (60 ms por defecto) para no apilar efectos si la pelota se queda pegada.
+
+### Sonidos de impacto
+
+Cada `ImpactEmitter` lleva además un recurso **`ImpactSound`** (`scripts/fx/impact_sound.gd`) con el audio, su volumen y una variación aleatoria de tono (±4–8 %) para que dos golpes seguidos no suenen idénticos. Cada golpe usa su propio `AudioStreamPlayer`, colgado del nivel igual que el destello, que se libera al terminar: los impactos se solapan sin cortarse y suenan aunque el ladrillo desaparezca.
+
+| Superficie | Recurso | Sonido |
+| --- | --- | --- |
+| Ladrillo normal | `resources/fx/brick_sound.tres` | "tok" corto y brillante |
+| Ladrillo duro | `resources/fx/hard_brick_sound.tres` | golpe grave con cascabeleo de grieta |
+| Ladrillo irrompible | `resources/fx/unbreakable_sound.tres` | ping metálico (parciales inarmónicos) |
+| Pared | `resources/fx/wall_sound.tres` | golpe seco y apagado |
+| Paleta | `resources/fx/paddle_sound.tres` | "poc" redondo, algo más largo |
+
+Los cinco `.wav` de `audio/` son procedurales, como los shaders, y se regeneran con:
+
+```bash
+python tools/generate_sfx.py
+```
+
+Después hay que abrir el editor (o ejecutar Godot en modo headless) para que importe los `.wav`. El script usa numpy, no depende de samples de terceros y deja a la vista las frecuencias, tiempos de caída y ruido de cada sonido para retocarlos.
+
+El sonido comparte el `cooldown_ms` del efecto visual: un rebote repetido contra la misma superficie produce una sola pareja destello+sonido cada 60 ms.
+
+### Para extenderlo
+
+- **Otra variante visual:** duplica el `.tres` del efecto, cambia color/tamaño/duración y asígnalo.
+- **Otro sonido:** duplica el `.tres` de sonido, cambia volumen, tono o `stream` y asígnalo.
+- **Una forma nueva de efecto:** hereda de `ImpactEffect`, sobrescribe `_create_visual()` (y `_set_progress()` si no animas el uniform `progress`), crea un `.tres` de ese tipo y asígnalo al `ImpactEmitter`.
+- **Una superficie nueva con efecto o sonido:** añádele un nodo con `impact_emitter.gd` y elige los recursos. Sin componente (o sin recursos asignados) no hay reacción.
+
 # Documentación del Proyecto Arkanoid
 
 Esta documentación detalla la estructura del proyecto, el flujo de carga de niveles y la interacción entre las escenas mediante señales.
@@ -102,12 +145,40 @@ classDiagram
         +Vector2 direction
         +float speed
         +_physics_process()
+        -_emit_impact(collision)
     }
 
     class Player {
         +Vector2 target_position
         +update_target_position()
         +stop_player()
+    }
+
+    class ImpactEmitter {
+        +ImpactEffect effect
+        +int cooldown_ms
+        +play(point, normal)
+        +find_in(body)
+    }
+
+    class ImpactEffect {
+        +Vector2 size
+        +Color color
+        +float duration
+        +play(host, point, normal)
+    }
+
+    class ImpactSound {
+        +AudioStream stream
+        +float volume_db
+        +float pitch_variation
+        +play(host)
+    }
+
+    class FlashImpact {
+    }
+
+    class SparksImpact {
     }
 
     class Background {
@@ -142,6 +213,11 @@ classDiagram
     UnbreakableBlock --|> Block
     Ball --|> CharacterBody2D
     Player --|> CharacterBody2D
+    ImpactEmitter --|> Node
+    ImpactEffect --|> Resource
+    ImpactSound --|> Resource
+    FlashImpact --|> ImpactEffect
+    SparksImpact --|> ImpactEffect
     Background --|> Node2D
     Welcome --|> Control
     GameOver --|> Control
@@ -157,6 +233,12 @@ classDiagram
     LevelBase o-- Player : Contains
     LevelBase o-- Background : Contains
     Block o-- TileMapLayer : Placed via
+    Block o-- ImpactEmitter : Tiene
+    Player o-- ImpactEmitter : Tiene
+    Background o-- ImpactEmitter : Tiene
+    ImpactEmitter --> ImpactEffect : Usa
+    ImpactEmitter --> ImpactSound : Usa
+    Ball ..> ImpactEmitter : Busca en el cuerpo
 ```
 
 ## Diagrama de Secuencia: Flujo de Carga de Niveles
