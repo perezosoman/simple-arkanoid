@@ -1,6 +1,9 @@
-[gd_scene load_steps=5 format=3 uid="uid://dx4h1ha0jo6go"]
+[gd_scene load_steps=8 format=3 uid="uid://dx4h1ha0jo6go"]
 
 [ext_resource type="Script" uid="uid://u34lolp701d6" path="res://scripts/background.gd" id="1_oabld"]
+[ext_resource type="Script" uid="uid://dcv8ntybvn36p" path="res://scripts/fx/impact_emitter.gd" id="2_emitter"]
+[ext_resource type="Resource" path="res://resources/fx/wall_impact.tres" id="3_effect"]
+[ext_resource type="Resource" path="res://resources/fx/wall_sound.tres" id="4_sound"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_7dm0k"]
 size = Vector2(16.000002, 1010)
@@ -25,6 +28,11 @@ width = 15.0
 position = Vector2(-0.49999523, 514)
 shape = SubResource("RectangleShape2D_7dm0k")
 
+[node name="ImpactEmitter" type="Node" parent="WallLeft"]
+script = ExtResource("2_emitter")
+effect = ExtResource("3_effect")
+sound = ExtResource("4_sound")
+
 [node name="WallRight" type="StaticBody2D" parent="."]
 position = Vector2(712, 0)
 
@@ -36,6 +44,11 @@ width = 15.0
 position = Vector2(0, 504)
 shape = SubResource("RectangleShape2D_7dm0k")
 
+[node name="ImpactEmitter" type="Node" parent="WallRight"]
+script = ExtResource("2_emitter")
+effect = ExtResource("3_effect")
+sound = ExtResource("4_sound")
+
 [node name="WallUp" type="StaticBody2D" parent="."]
 
 [node name="Line2D" type="Line2D" parent="WallUp"]
@@ -45,6 +58,11 @@ width = 15.0
 [node name="CollisionShape2D" type="CollisionShape2D" parent="WallUp"]
 position = Vector2(360, 0)
 shape = SubResource("RectangleShape2D_0xm2m")
+
+[node name="ImpactEmitter" type="Node" parent="WallUp"]
+script = ExtResource("2_emitter")
+effect = ExtResource("3_effect")
+sound = ExtResource("4_sound")
 
 [node name="DeathZone" type="Area2D" parent="."]
 position = Vector2(8, 1039)

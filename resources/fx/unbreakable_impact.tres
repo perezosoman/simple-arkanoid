@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="SparksImpact" format=3]
+
+[ext_resource type="Script" uid="uid://dafhgfmo4phr8" path="res://scripts/fx/sparks_impact.gd" id="1_vfq1p"]
+
+[resource]
+script = ExtResource("1_vfq1p")
+spark_count = 18
+size = Vector2(132, 132)
+color = Color(1, 0.62, 0.16, 1)
+duration = 0.42

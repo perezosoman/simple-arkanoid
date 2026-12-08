@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FlashImpact" format=3]
+
+[ext_resource type="Script" uid="uid://k1dp11sbmi1h" path="res://scripts/fx/flash_impact.gd" id="1_qhrxc"]
+
+[resource]
+script = ExtResource("1_qhrxc")
+core_strength = 2.6
+ring_width = 0.2
+ring_strength = 1.0
+spikes = 0.85
+spike_lobes = 6.0
+spike_length = 0.45
+spike_sharpness = 34.0
+size = Vector2(66, 66)
+color = Color(1, 0.48, 0.1, 1)
+duration = 0.24

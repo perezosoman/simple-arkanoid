@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="FlashImpact" format=3]
+
+[ext_resource type="Script" uid="uid://k1dp11sbmi1h" path="res://scripts/fx/flash_impact.gd" id="1_35b8k"]
+
+[resource]
+script = ExtResource("1_35b8k")

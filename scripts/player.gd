@@ -1,10 +1,13 @@
 extends CharacterBody2D
+class_name Player
 
 var min_x := 88
 var max_x := 633
 
 @onready var target_position: Vector2 = position
 @onready var start_position: Vector2 = position
+
+
 
 const SPEED := 600
 const THRESHOLD := 8

@@ -1,22 +1,30 @@
-[gd_scene load_steps=3 format=3 uid="uid://c3p87o0a1qqbu"]
+[gd_scene format=3 uid="uid://c3p87o0a1qqbu"]
 
 [ext_resource type="Script" uid="uid://crkpb08svm1cc" path="res://scripts/blocks/block.gd" id="1_im0tn"]
+[ext_resource type="Script" uid="uid://dcv8ntybvn36p" path="res://scripts/fx/impact_emitter.gd" id="2_emitter"]
+[ext_resource type="Resource" path="res://resources/fx/brick_impact.tres" id="3_effect"]
+[ext_resource type="Resource" path="res://resources/fx/brick_sound.tres" id="4_sound"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qncar"]
 size = Vector2(144, 32)
 
-[node name="Block" type="StaticBody2D" groups=["block"]]
+[node name="Block" type="StaticBody2D" unique_id=1739891733 groups=["block"]]
 script = ExtResource("1_im0tn")
 metadata/_edit_vertical_guides_ = [-71.0, 72.0]
 metadata/_edit_horizontal_guides_ = [-16.0, 15.0]
 
-[node name="CollisionShape2D2" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="." unique_id=432164459]
 shape = SubResource("RectangleShape2D_qncar")
 
-[node name="ColorRect" type="ColorRect" parent="."]
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1233838826]
 offset_left = -71.0
 offset_top = -16.0
 offset_right = -31.0
 offset_bottom = 24.0
 scale = Vector2(3.573188, 0.7772302)
 color = Color(0.2509804, 0.29803923, 0.7294118, 1)
+
+[node name="ImpactEmitter" type="Node" parent="."]
+script = ExtResource("2_emitter")
+effect = ExtResource("3_effect")
+sound = ExtResource("4_sound")
