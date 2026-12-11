@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dj7ru00ffjc0o" path="res://scripts/player.gd" id="1_4flbx"]
 [ext_resource type="Script" uid="uid://dcv8ntybvn36p" path="res://scripts/fx/impact_emitter.gd" id="2_emitter"]
-[ext_resource type="Resource" path="res://resources/fx/player_impact.tres" id="3_effect"]
+[ext_resource type="Resource" uid="uid://b24tgfpteopmi" path="res://resources/fx/player_impact.tres" id="3_effect"]
 [ext_resource type="Resource" path="res://resources/fx/paddle_sound.tres" id="4_sound"]
 
 [node name="Player" type="CharacterBody2D" unique_id=916389234]
@@ -26,7 +26,7 @@ position = Vector2(35, 0)
 scale = Vector2(-1, 1)
 polygon = PackedVector2Array(-36, -12, -29, -14, -17.319275, -15.001945, -5.319275, -16.001944, 35.680725, -16.001944, 35.680725, 14.998055, -36.319275, 15.998055)
 
-[node name="ImpactEmitter" type="Node" parent="."]
+[node name="ImpactEmitter" type="Node" parent="." unique_id=1576362210]
 script = ExtResource("2_emitter")
 effect = ExtResource("3_effect")
 sound = ExtResource("4_sound")

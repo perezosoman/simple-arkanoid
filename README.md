@@ -26,6 +26,51 @@ El menú de Game Over se adapta a la plataforma, porque en Web `SceneTree.quit()
 
 La decisión vive en `Main._on_game_over_exit_game()` mediante `OS.has_feature("web")`, y el texto/icono del botón se ajustan en `GameOver._ready()`. En escritorio el comportamiento no cambia.
 
+## Fin de nivel
+
+Al destruir el último bloque rompible, `LevelBase` emite `next_level` y `Main` ya no carga el nivel siguiente de inmediato:
+
+1. Espera 0.35 s (`Main.LAST_BLOCK_ANIMATION_DELAY`) para que termine la animación del bloque que ha caído.
+2. Pausa el juego con `SceneTree.paused` y muestra `scenes/message_panel.tscn`: **"¡NIVEL COMPLETADO!"**, el nivel superado y una cuenta atrás.
+3. La pantalla se declara con `process_mode = PROCESS_MODE_ALWAYS`, así que el contador y el fundido siguen avanzando con el árbol en pausa. La pelota y los efectos quedan congelados.
+4. Al llegar a cero emite la señal `completed`; `Main` reanuda el juego, oculta el aviso y carga el nivel siguiente. En el último nivel el aviso dice "¡Último nivel superado!" y vuelve al menú.
+
+La duración se ajusta con la propiedad exportada `duration` de cada instancia (`LevelCompleted` y `BallLost`, 3 s por defecto). `LevelBase._is_completed` garantiza que varios bloques destruidos en el mismo frame no emitan `next_level` dos veces, y `MessagePanel.hide_message()` detiene la cuenta atrás si la partida se reinicia o vuelve al menú durante la espera.
+
+La pantalla usa la fuente por defecto del motor: `Arka_solid.ttf` tiene *kernings* muy negativos que solapan las palabras largas ("COMPLETADO", "SIGUIENTE").
+
+## Bola perdida
+
+Cuando la bola cae en la zona de muerte, `Background` emite `ball_lost`, `LevelBase` lo reenvía como `lost_life` y `Main` ya no repone la bola al instante:
+
+1. Descuenta una vida: los corazones del HUD se actualizan en ese mismo momento.
+2. Pausa el juego y muestra el mismo aviso reutilizable (`scenes/message_panel.tscn`) con **"¡BOLA PERDIDA!"**, las vidas que quedan y una cuenta atrás ("Siguiente bola en 3").
+3. Al terminar, si quedan vidas reanuda el juego y llama a `LevelBase.start_new_game()`; si no quedan, muestra el Game Over (durante el aviso la cuenta atrás dice "Fin de la partida en 3").
+
+`Main._is_waiting_ball` evita descontar dos vidas si se pierden dos bolas seguidas, y `start_game()` / `return_to_welcome()` cancelan el aviso. La duración se ajusta con `duration` en cada instancia.
+
+```mermaid
+sequenceDiagram
+    participant Background
+    participant Level as LevelBase
+    participant Main
+    participant Panel as MessagePanel
+    participant Global
+
+    Background->>Level: signal ball_lost
+    Level->>Main: signal lost_life
+    Main->>Global: lives -= 1
+    Main->>Main: get_tree().paused = true
+    Main->>Panel: show_message("¡BOLA PERDIDA!", vidas, "Siguiente bola")
+    Note over Panel: cuenta atrás de 3 s
+    Panel->>Main: signal completed
+    alt Quedan vidas
+        Main->>Level: start_new_game()
+    else Sin vidas
+        Main->>Main: show_game_over()
+    end
+```
+
 ## Efectos de impacto
 
 Cada superficie que tiene efecto lleva un nodo **`ImpactEmitter`** (`scripts/fx/impact_emitter.gd`) con un recurso **`ImpactEffect`** (destello) y otro **`ImpactSound`** (sonido) asignados en el inspector. `Ball._emit_impact()` solo busca ese componente en el cuerpo golpeado (`ImpactEmitter.find_in()`) y le pasa el punto y la normal del choque: la pelota no conoce los tipos de cuerpo y no elige nada con `if`/`match`.
@@ -69,6 +114,15 @@ El sonido comparte el `cooldown_ms` del efecto visual: un rebote repetido contra
 - **Una forma nueva de efecto:** hereda de `ImpactEffect`, sobrescribe `_create_visual()` (y `_set_progress()` si no animas el uniform `progress`), crea un `.tres` de ese tipo y asígnalo al `ImpactEmitter`.
 - **Una superficie nueva con efecto o sonido:** añádele un nodo con `impact_emitter.gd` y elige los recursos. Sin componente (o sin recursos asignados) no hay reacción.
 
+## Laboratorio de shaders
+
+`scenes/lab/shaders_lab.tscn` es una escena independiente (F6) para estudiar y programar los shaders sin jugar. Tiene tres pestañas:
+
+- **Destello** y **Chispas:** cada efecto con una barra de tiempo de 0 a 100 % que escribe el uniform `progress`, dos uniforms de forma por efecto y un botón «Reproducir» que anima esa misma barra.
+- **En vivo:** un panel con `@tool` que vigila `shaders/lab_scratch.gdshader` y lo recompila al guardarlo, tanto en el editor como con la partida en marcha. Muestra la hora y las líneas de la última recarga, tiene su propio `progress`, un botón «Recargar» y el interruptor «Auto»; con «Auto» apagado no toca el shader hasta que se pulsa «Recargar».
+
+Los materiales de cada pestaña viven en la escena, así que sus uniforms se pueden retocar en el inspector. La propiedad `shader_path` del panel permite apuntar a cualquier otro `.gdshader` (por ejemplo `impact_flash.gdshader`) para editarlo en caliente sobre la partida. Si un cambio deja el shader sin compilar, la consola muestra el error con su línea.
+
 # Documentación del Proyecto Arkanoid
 
 Esta documentación detalla la estructura del proyecto, el flujo de carga de niveles y la interacción entre las escenas mediante señales.
@@ -108,6 +162,8 @@ classDiagram
         +show_game_over()
         +return_to_welcome()
         -_on_level_completed()
+        -_on_level_completed_timeout()
+        -_on_ball_lost_timeout()
         -_on_level_lost_life()
         -_on_level_increase_points()
         -_on_game_over_exit_game()
@@ -118,6 +174,7 @@ classDiagram
         <<Signal>> next_level
         <<Signal>> lost_life
         <<Signal>> increase_point
+        +bool _is_completed
         +start_new_game()
         -_connect_blocks()
         -_on_block_block_was_hit()
@@ -194,6 +251,13 @@ classDiagram
         <<Signal>> repeat_level
     }
 
+    class MessagePanel {
+        <<Signal>> completed
+        +float duration
+        +show_message(title, subtitle, next_step)
+        +hide_message()
+    }
+
     class Global {
         <<Signal>> score_changed
         <<Signal>> lives_changed
@@ -221,12 +285,14 @@ classDiagram
     Background --|> Node2D
     Welcome --|> Control
     GameOver --|> Control
+    MessagePanel --|> Control
     Global --|> Node
     UI_Points --|> Control
 
     Main o-- LevelBase : Manages
     Main o-- Welcome : UI
     Main o-- GameOver : UI
+    Main o-- MessagePanel : Avisos
     Main o-- UI_Points : HUD
     LevelBase o-- TileMapLayer : Contains
     LevelBase o-- Ball : Spawns
@@ -251,6 +317,7 @@ sequenceDiagram
     participant Welcome
     participant Main
     participant Level as LevelBase
+    participant Completion as MessagePanel
     participant Global
 
     User->>Welcome: Click "Jugar"
@@ -270,6 +337,13 @@ sequenceDiagram
 
     NewLevel->>Main: signal next_level (All blocks destroyed)
     Main->>Main: _on_level_completed()
+    Note over Main: espera 0.35 s (fin de la animación del bloque)
+    Main->>Main: get_tree().paused = true
+    Main->>Completion: show_message("¡NIVEL COMPLETADO!", nivel, "Siguiente nivel")
+    Note over Completion: cuenta atrás de 3 s (PROCESS_MODE_ALWAYS)
+    Completion->>Main: signal completed
+    Main->>Completion: hide_message()
+    Main->>Main: get_tree().paused = false
     Main->>Main: current_level_index++
     Main->>Main: load_level()
     Main->>NewLevel: queue_free()
@@ -291,6 +365,7 @@ graph TD
     subgraph UI
         Welcome[Welcome Scene]
         GameOver[GameOver Scene]
+        MessagePanel[MessagePanel Scene]
     end
 
     subgraph Core
@@ -309,6 +384,7 @@ graph TD
     GameOver -- "signal repeat_level" --> Main
 
     Level -- "signal next_level" --> Main
+    MessagePanel -- "signal completed" --> Main
     Level -- "signal lost_life" --> Main
     Level -- "signal increase_point" --> Main
 
@@ -317,6 +393,7 @@ graph TD
 
     %% Descriptions
     Main -.->|Instantiates| Level
+    Main -.->|Shows| MessagePanel
     Level -.->|Contains| Block
     Level -.->|Contains| Background
 ```
