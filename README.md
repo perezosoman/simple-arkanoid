@@ -114,6 +114,15 @@ El sonido comparte el `cooldown_ms` del efecto visual: un rebote repetido contra
 - **Una forma nueva de efecto:** hereda de `ImpactEffect`, sobrescribe `_create_visual()` (y `_set_progress()` si no animas el uniform `progress`), crea un `.tres` de ese tipo y asígnalo al `ImpactEmitter`.
 - **Una superficie nueva con efecto o sonido:** añádele un nodo con `impact_emitter.gd` y elige los recursos. Sin componente (o sin recursos asignados) no hay reacción.
 
+## Laboratorio de shaders
+
+`scenes/lab/shaders_lab.tscn` es una escena independiente (F6) para estudiar y programar los shaders sin jugar. Tiene tres pestañas:
+
+- **Destello** y **Chispas:** cada efecto con una barra de tiempo de 0 a 100 % que escribe el uniform `progress`, dos uniforms de forma por efecto y un botón «Reproducir» que anima esa misma barra.
+- **En vivo:** un panel con `@tool` que vigila `shaders/lab_scratch.gdshader` y lo recompila al guardarlo, tanto en el editor como con la partida en marcha. Muestra la hora y las líneas de la última recarga, tiene su propio `progress`, un botón «Recargar» y el interruptor «Auto»; con «Auto» apagado no toca el shader hasta que se pulsa «Recargar».
+
+Los materiales de cada pestaña viven en la escena, así que sus uniforms se pueden retocar en el inspector. La propiedad `shader_path` del panel permite apuntar a cualquier otro `.gdshader` (por ejemplo `impact_flash.gdshader`) para editarlo en caliente sobre la partida. Si un cambio deja el shader sin compilar, la consola muestra el error con su línea.
+
 # Documentación del Proyecto Arkanoid
 
 Esta documentación detalla la estructura del proyecto, el flujo de carga de niveles y la interacción entre las escenas mediante señales.

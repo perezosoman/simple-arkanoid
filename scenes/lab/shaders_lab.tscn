@@ -1,0 +1,492 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://scripts/lab/shaders_lab.gd" id="1_lab"]
+[ext_resource type="Shader" path="res://shaders/impact_flash.gdshader" id="2_flash"]
+[ext_resource type="Shader" path="res://shaders/impact_sparks.gdshader" id="3_sparks"]
+[ext_resource type="Script" path="res://scripts/lab/live_shader_panel.gd" id="4_live"]
+[ext_resource type="Shader" path="res://shaders/lab_scratch.gdshader" id="5_scratch"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+bg_color = Color(0.07058824, 0.08627451, 0.12941177, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.76862746, 0, 0.54901963)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tabs"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_quad"]
+size = Vector2(1, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_flash"]
+shader = ExtResource("2_flash")
+shader_parameter/flash_color = Color(0.85000002, 0.92000002, 1, 1)
+shader_parameter/progress = 0.0
+shader_parameter/spikes = 0.4
+shader_parameter/ring_width = 0.24
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sparks"]
+shader = ExtResource("3_sparks")
+shader_parameter/spark_color = Color(1, 0.60000002, 0.15000001, 1)
+shader_parameter/core_color = Color(1, 0.97000003, 0.85000002, 1)
+shader_parameter/progress = 0.0
+shader_parameter/seed = 12.0
+shader_parameter/spread = 2.1
+shader_parameter/tail = 0.4
+shader_parameter/travel = 0.7
+shader_parameter/gravity = 0.12
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_live"]
+shader = ExtResource("5_scratch")
+shader_parameter/progress = 0.0
+
+[sub_resource type="LabelSettings" id="LabelSettings_title"]
+font_size = 30
+font_color = Color(1, 0.8980392, 0.3019608, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_hint"]
+font_size = 15
+font_color = Color(0.58039218, 0.6392157, 0.7607843, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_panel"]
+font_size = 19
+font_color = Color(0.85000002, 0.92000002, 1, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_small"]
+font_size = 15
+font_color = Color(0.72, 0.80000001, 0.89999998, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_value"]
+font_size = 15
+font_color = Color(1, 0.8980392, 0.3019608, 1)
+horizontal_alignment = 2
+
+[node name="ShadersLab" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_lab")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.039215688, 0.047058824, 0.078431375, 1)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Header" type="VBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="Margin/VBox/Header"]
+layout_mode = 2
+text = "LABORATORIO DE SHADERS"
+label_settings = SubResource("LabelSettings_title")
+
+[node name="Subtitle" type="Label" parent="Margin/VBox/Header"]
+layout_mode = 2
+text = "Cada pestaña es un experimento: dos efectos con su barra de tiempo y un shader que puedes editar y guardar en caliente."
+label_settings = SubResource("LabelSettings_hint")
+autowrap_mode = 2
+
+[node name="Tabs" type="TabContainer" parent="Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxEmpty_tabs")
+theme_override_styles/tabbar_background = SubResource("StyleBoxEmpty_tabs")
+current_tab = 2
+
+[node name="Destello" type="PanelContainer" parent="Margin/VBox/Tabs"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Body" type="VBoxContainer" parent="Margin/VBox/Tabs/Destello"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Head" type="HBoxContainer" parent="Margin/VBox/Tabs/Destello/Body"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="Margin/VBox/Tabs/Destello/Body/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "impact_flash"
+label_settings = SubResource("LabelSettings_panel")
+vertical_alignment = 1
+
+[node name="FlashPlay" type="Button" parent="Margin/VBox/Tabs/Destello/Body/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+tooltip_text = "Anima progress de 0 a 100 % con el ritmo del efecto real."
+text = "Reproducir"
+
+[node name="FlashDisplay" type="CenterContainer" parent="Margin/VBox/Tabs/Destello/Body"]
+custom_minimum_size = Vector2(0, 190)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="FlashArea" type="Control" parent="Margin/VBox/Tabs/Destello/Body/FlashDisplay"]
+custom_minimum_size = Vector2(150, 150)
+layout_mode = 2
+
+[node name="FlashQuad" type="MeshInstance2D" parent="Margin/VBox/Tabs/Destello/Body/FlashDisplay/FlashArea"]
+unique_name_in_owner = true
+position = Vector2(75, 75)
+scale = Vector2(150, 150)
+mesh = SubResource("QuadMesh_quad")
+material = SubResource("ShaderMaterial_flash")
+
+[node name="TimeRow" type="HBoxContainer" parent="Margin/VBox/Tabs/Destello/Body"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="Margin/VBox/Tabs/Destello/Body/TimeRow"]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+text = "progress"
+label_settings = SubResource("LabelSettings_small")
+vertical_alignment = 1
+
+[node name="FlashTime" type="HSlider" parent="Margin/VBox/Tabs/Destello/Body/TimeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Tiempo del efecto: 0 % es el instante del golpe y 100 % el final."
+max_value = 100.0
+step = 0.1
+
+[node name="FlashPercent" type="Label" parent="Margin/VBox/Tabs/Destello/Body/TimeRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+text = "0 %"
+label_settings = SubResource("LabelSettings_value")
+vertical_alignment = 1
+
+[node name="SpikesRow" type="HBoxContainer" parent="Margin/VBox/Tabs/Destello/Body"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="Margin/VBox/Tabs/Destello/Body/SpikesRow"]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+text = "spikes"
+label_settings = SubResource("LabelSettings_small")
+vertical_alignment = 1
+
+[node name="FlashSpikes" type="HSlider" parent="Margin/VBox/Tabs/Destello/Body/SpikesRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Fuerza de los rayos de la estrella; 0 los desactiva."
+max_value = 4.0
+step = 0.01
+value = 0.4
+
+[node name="FlashSpikesValue" type="Label" parent="Margin/VBox/Tabs/Destello/Body/SpikesRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+text = "0.40"
+label_settings = SubResource("LabelSettings_value")
+vertical_alignment = 1
+
+[node name="RingRow" type="HBoxContainer" parent="Margin/VBox/Tabs/Destello/Body"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="Margin/VBox/Tabs/Destello/Body/RingRow"]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+text = "ring_width"
+label_settings = SubResource("LabelSettings_small")
+vertical_alignment = 1
+
+[node name="FlashRingWidth" type="HSlider" parent="Margin/VBox/Tabs/Destello/Body/RingRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Grosor del anillo de la onda expansiva."
+max_value = 0.6
+step = 0.005
+value = 0.24
+
+[node name="FlashRingWidthValue" type="Label" parent="Margin/VBox/Tabs/Destello/Body/RingRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+text = "0.24"
+label_settings = SubResource("LabelSettings_value")
+vertical_alignment = 1
+
+[node name="Chispas" type="PanelContainer" parent="Margin/VBox/Tabs"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Body" type="VBoxContainer" parent="Margin/VBox/Tabs/Chispas"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Head" type="HBoxContainer" parent="Margin/VBox/Tabs/Chispas/Body"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="Margin/VBox/Tabs/Chispas/Body/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "impact_sparks"
+label_settings = SubResource("LabelSettings_panel")
+vertical_alignment = 1
+
+[node name="SparksSeedValue" type="Label" parent="Margin/VBox/Tabs/Chispas/Body/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "semilla 12.0"
+label_settings = SubResource("LabelSettings_small")
+vertical_alignment = 1
+
+[node name="SparksPlay" type="Button" parent="Margin/VBox/Tabs/Chispas/Body/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+tooltip_text = "Anima progress de 0 a 100 % con el ritmo del efecto real."
+text = "Reproducir"
+
+[node name="SparksSeed" type="Button" parent="Margin/VBox/Tabs/Chispas/Body/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+tooltip_text = "Cambia el uniform seed: otro abanico de chispas, misma animación."
+text = "Nueva semilla"
+
+[node name="SparksDisplay" type="CenterContainer" parent="Margin/VBox/Tabs/Chispas/Body"]
+custom_minimum_size = Vector2(0, 190)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="SparksArea" type="Control" parent="Margin/VBox/Tabs/Chispas/Body/SparksDisplay"]
+custom_minimum_size = Vector2(170, 170)
+layout_mode = 2
+
+[node name="SparksQuad" type="MeshInstance2D" parent="Margin/VBox/Tabs/Chispas/Body/SparksDisplay/SparksArea"]
+unique_name_in_owner = true
+position = Vector2(85, 85)
+scale = Vector2(170, 170)
+mesh = SubResource("QuadMesh_quad")
+material = SubResource("ShaderMaterial_sparks")
+
+[node name="TimeRow" type="HBoxContainer" parent="Margin/VBox/Tabs/Chispas/Body"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="Margin/VBox/Tabs/Chispas/Body/TimeRow"]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+text = "progress"
+label_settings = SubResource("LabelSettings_small")
+vertical_alignment = 1
+
+[node name="SparksTime" type="HSlider" parent="Margin/VBox/Tabs/Chispas/Body/TimeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Tiempo del efecto: 0 % es el instante del golpe y 100 % el final."
+max_value = 100.0
+step = 0.1
+
+[node name="SparksPercent" type="Label" parent="Margin/VBox/Tabs/Chispas/Body/TimeRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+text = "0 %"
+label_settings = SubResource("LabelSettings_value")
+vertical_alignment = 1
+
+[node name="SpreadRow" type="HBoxContainer" parent="Margin/VBox/Tabs/Chispas/Body"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="Margin/VBox/Tabs/Chispas/Body/SpreadRow"]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+text = "spread"
+label_settings = SubResource("LabelSettings_small")
+vertical_alignment = 1
+
+[node name="SparksSpread" type="HSlider" parent="Margin/VBox/Tabs/Chispas/Body/SpreadRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Apertura del abanico, en radianes (6,28 = vuelta completa)."
+max_value = 6.283
+step = 0.01
+value = 2.1
+
+[node name="SparksSpreadValue" type="Label" parent="Margin/VBox/Tabs/Chispas/Body/SpreadRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+text = "2.10"
+label_settings = SubResource("LabelSettings_value")
+vertical_alignment = 1
+
+[node name="TailRow" type="HBoxContainer" parent="Margin/VBox/Tabs/Chispas/Body"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="Margin/VBox/Tabs/Chispas/Body/TailRow"]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+text = "tail"
+label_settings = SubResource("LabelSettings_small")
+vertical_alignment = 1
+
+[node name="SparksTail" type="HSlider" parent="Margin/VBox/Tabs/Chispas/Body/TailRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Longitud de la estela que deja cada chispa."
+max_value = 1.0
+step = 0.01
+value = 0.4
+
+[node name="SparksTailValue" type="Label" parent="Margin/VBox/Tabs/Chispas/Body/TailRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+text = "0.40"
+label_settings = SubResource("LabelSettings_value")
+vertical_alignment = 1
+
+[node name="En vivo" type="PanelContainer" parent="Margin/VBox/Tabs"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+script = ExtResource("4_live")
+
+[node name="Body" type="VBoxContainer" parent="Margin/VBox/Tabs/En vivo"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Head" type="HBoxContainer" parent="Margin/VBox/Tabs/En vivo/Body"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="Margin/VBox/Tabs/En vivo/Body/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "shader en vivo"
+label_settings = SubResource("LabelSettings_panel")
+vertical_alignment = 1
+
+[node name="LiveStatus" type="Label" parent="Margin/VBox/Tabs/En vivo/Body/Head"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+text = "listo"
+label_settings = SubResource("LabelSettings_small")
+vertical_alignment = 1
+clip_text = true
+tooltip_text = "res://shaders/lab_scratch.gdshader"
+
+[node name="LiveAuto" type="CheckBox" parent="Margin/VBox/Tabs/En vivo/Body/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+tooltip_text = "Vigila el fichero y recarga el shader al guardarlo."
+toggle_mode = true
+button_pressed = true
+text = "Auto"
+
+[node name="LiveReload" type="Button" parent="Margin/VBox/Tabs/En vivo/Body/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+tooltip_text = "Vuelve a leer el .gdshader ahora mismo."
+text = "Recargar"
+
+[node name="LiveDisplay" type="CenterContainer" parent="Margin/VBox/Tabs/En vivo/Body"]
+custom_minimum_size = Vector2(0, 260)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LiveArea" type="Control" parent="Margin/VBox/Tabs/En vivo/Body/LiveDisplay"]
+custom_minimum_size = Vector2(260, 260)
+layout_mode = 2
+
+[node name="LiveQuad" type="MeshInstance2D" parent="Margin/VBox/Tabs/En vivo/Body/LiveDisplay/LiveArea"]
+unique_name_in_owner = true
+position = Vector2(130, 130)
+scale = Vector2(260, 260)
+mesh = SubResource("QuadMesh_quad")
+material = SubResource("ShaderMaterial_live")
+
+[node name="TimeRow" type="HBoxContainer" parent="Margin/VBox/Tabs/En vivo/Body"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="Margin/VBox/Tabs/En vivo/Body/TimeRow"]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+text = "progress"
+label_settings = SubResource("LabelSettings_small")
+vertical_alignment = 1
+
+[node name="LiveTime" type="HSlider" parent="Margin/VBox/Tabs/En vivo/Body/TimeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Tiempo del efecto: 0 % es el instante del golpe y 100 % el final."
+max_value = 100.0
+step = 0.1
+
+[node name="LivePercent" type="Label" parent="Margin/VBox/Tabs/En vivo/Body/TimeRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+text = "0 %"
+label_settings = SubResource("LabelSettings_value")
+vertical_alignment = 1
+
+[node name="Hint" type="Label" parent="Margin/VBox/Tabs/En vivo/Body"]
+layout_mode = 2
+text = "Edita res://shaders/lab_scratch.gdshader en el editor de shaders y guarda (Ctrl+S): el panel lo recarga solo. En el editor de Godot verás el quad actualizarse al guardar; en ejecución (F6) puedes arrastrar progress, desactivar «Auto» o pulsar «Recargar». Si el efecto desaparece, la consola muestra el error del shader con su línea."
+label_settings = SubResource("LabelSettings_hint")
+autowrap_mode = 2
+
+[node name="Footer" type="Label" parent="Margin/VBox"]
+layout_mode = 2
+text = "El destello se dibuja en un quad de 150 × 150 px y las chispas en uno de 170 × 170: todo se mide en semianchos (r = 1 es el borde). El smoothstep del destello apaga ese borde para que no se vea el rectángulo. En «En vivo», el panel vigila el .gdshader y lo recompila al guardarlo."
+label_settings = SubResource("LabelSettings_hint")
+autowrap_mode = 2
