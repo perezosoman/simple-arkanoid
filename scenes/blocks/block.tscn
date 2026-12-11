@@ -24,7 +24,7 @@ offset_bottom = 24.0
 scale = Vector2(3.573188, 0.7772302)
 color = Color(0.2509804, 0.29803923, 0.7294118, 1)
 
-[node name="ImpactEmitter" type="Node" parent="."]
+[node name="ImpactEmitter" type="Node" parent="." unique_id=1697661142]
 script = ExtResource("2_emitter")
 effect = ExtResource("3_effect")
 sound = ExtResource("4_sound")

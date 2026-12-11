@@ -29,7 +29,7 @@ func _emit_impact(collision: KinematicCollision2D) -> void:
 	var body := collision.get_collider() as Node
 	if body == null:
 		return
-	var emitter := ImpactEmitter.find_in(body)
+	var emitter : ImpactEmitter = ImpactEmitter.find_in(body)
 	if emitter == null:
 		return
 	emitter.play(collision.get_position(), collision.get_normal())

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="FlashImpact" format=3]
+[gd_resource type="Resource" script_class="FlashImpact" format=3 uid="uid://b24tgfpteopmi"]
 
 [ext_resource type="Script" uid="uid://k1dp11sbmi1h" path="res://scripts/fx/flash_impact.gd" id="1_kv042"]
 
@@ -11,6 +11,5 @@ ring_end = 0.95
 ring_width = 0.2
 ring_strength = 0.8
 spikes = 0.0
-size = Vector2(72, 118)
+size = Vector2(50, 50)
 color = Color(0.25, 0.88, 1, 1)
-duration = 0.32
