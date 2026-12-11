@@ -5,6 +5,8 @@ signal next_level
 signal lost_life
 signal increase_point
 @onready var respawn_ball:Marker2D = $Respawn
+# Evita emitir next_level dos veces si caen varios bloques en el mismo frame.
+var _is_completed := false
 
 
 func _ready() -> void:
@@ -25,6 +27,8 @@ func start_new_game() -> void:
 
 func _on_block_block_was_hit() -> void:
 	increase_point.emit()
+	if _is_completed:
+		return
 	# Count remaining breakable blocks that are still alive
 	var breakable_alive := 0
 	for block in get_tree().get_nodes_in_group("block"):
@@ -33,6 +37,7 @@ func _on_block_block_was_hit() -> void:
 			if not b._is_dead:
 				breakable_alive += 1
 	if breakable_alive == 0:
+		_is_completed = true
 		next_level.emit()
 
 
